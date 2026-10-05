@@ -1,0 +1,8 @@
+---
+fixes:
+  - |
+    OpenStack actions now resolve service endpoints and fetch the service
+    catalog with the credentials of the action context they receive, not
+    with Mistral's request context. With Mistral keeping the ``X-Target-*``
+    credentials out of the authenticated identity (bug 2168954), the request
+    context holds the local token, which the target keystone does not know.

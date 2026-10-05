@@ -28,12 +28,13 @@ from mistral_extra.actions.openstack.utils import exceptions
 CONF = cfg.CONF
 
 
-def client():
-    ctx = context.ctx()
+def client(ctx=None):
+    if ctx is None:
+        ctx = context.ctx()
+
     auth_url = ctx.auth_uri or CONF.keystone_authtoken.www_authenticate_uri
 
     cl = ks_client.Client(
-        user_id=ctx.user_id,
         token=ctx.auth_token,
         tenant_id=ctx.project_id,
         auth_url=auth_url
@@ -63,7 +64,7 @@ def get_session_and_auth(ctx, **kwargs):
     if not ctx:
         raise AssertionError('context is mandatory')
 
-    project_endpoint = get_endpoint_for_project(**kwargs)
+    project_endpoint = get_endpoint_for_project(ctx=ctx, **kwargs)
     endpoint = format_url(
         project_endpoint.url,
         {
@@ -147,13 +148,14 @@ def client_for_trusts(trust_id):
 
 
 def get_endpoint_for_project(service_name=None, service_type=None,
-                             region_name=None):
+                             region_name=None, ctx=None):
     if service_name is None and service_type is None:
         raise exceptions.MistralException(
             "Either 'service_name' or 'service_type' must be provided."
         )
 
-    ctx = context.ctx()
+    if ctx is None:
+        ctx = context.ctx()
 
     service_catalog = obtain_service_catalog(ctx)
 
@@ -237,7 +239,7 @@ def obtain_service_catalog(ctx):
         # Target service catalog may not be passed via API.
         # If we don't have the catalog yet, it should be requested.
         if not response:
-            response = client().tokens.get_token_data(
+            response = client(ctx).tokens.get_token_data(
                 token,
                 include_catalog=True
             )['token']
@@ -250,12 +252,14 @@ def obtain_service_catalog(ctx):
     return service_catalog
 
 
-def get_keystone_endpoint():
-    return get_endpoint_for_project('keystone', service_type='identity')
+def get_keystone_endpoint(ctx=None):
+    return get_endpoint_for_project(
+        'keystone', service_type='identity', ctx=ctx
+    )
 
 
-def get_keystone_url():
-    return get_endpoint_for_project('keystone', service_type='identity').url
+def get_keystone_url(ctx=None):
+    return get_keystone_endpoint(ctx).url
 
 
 def format_url(url_template, values):

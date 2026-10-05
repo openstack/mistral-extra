@@ -131,7 +131,7 @@ class OpenStackAction(actions.Action):
 
         return sess
 
-    def get_service_endpoint(self):
+    def get_service_endpoint(self, context=None):
         """Get OpenStack service endpoint.
 
         'service_name' and 'service_type' are defined in specific OpenStack
@@ -145,7 +145,8 @@ class OpenStackAction(actions.Action):
                     endpoint = keystone_utils.get_endpoint_for_project(
                         service_name=None,
                         service_type=service_type,
-                        region_name=self.action_region
+                        region_name=self.action_region,
+                        ctx=context
                     )
                 except exc.MistralKeystoneException:
                     # Maybe this service_type was not found
@@ -156,7 +157,8 @@ class OpenStackAction(actions.Action):
                 endpoint = keystone_utils.get_endpoint_for_project(
                     service_name=self._service_name,
                     service_type=None,
-                    region_name=self.action_region
+                    region_name=self.action_region,
+                    ctx=context
                 )
             except exc.MistralKeystoneException:
                 # Maybe this service_name was not found
