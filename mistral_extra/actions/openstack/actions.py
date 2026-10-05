@@ -88,7 +88,7 @@ class NovaAction(base.OpenStackAction):
     def _create_client(self, context):
         LOG.debug("Nova action security context: %s", context)
 
-        nova_endpoint = self.get_service_endpoint()
+        nova_endpoint = self.get_service_endpoint(context)
 
         session_and_auth = self.get_session_and_auth(context)
 
@@ -125,7 +125,7 @@ class GlanceAction(base.OpenStackAction):
 
         LOG.debug("Glance action security context: %s", context)
 
-        glance_endpoint = self.get_service_endpoint()
+        glance_endpoint = self.get_service_endpoint(context)
 
         session_and_auth = self.get_session_and_auth(context)
 
@@ -152,7 +152,7 @@ class KeystoneAction(base.OpenStackAction):
 
         LOG.debug("Keystone action security context: %s", context)
 
-        keystone_endpoint = self.get_service_endpoint()
+        keystone_endpoint = self.get_service_endpoint(context)
 
         session_and_auth = self.get_session_and_auth(context)
 
@@ -185,7 +185,7 @@ class HeatAction(base.OpenStackAction):
     def _create_client(self, context):
         LOG.debug("Heat action security context: %s", context)
 
-        heat_endpoint = self.get_service_endpoint()
+        heat_endpoint = self.get_service_endpoint(context)
 
         session_and_auth = self.get_session_and_auth(context)
 
@@ -214,7 +214,7 @@ class NeutronAction(base.OpenStackAction):
 
         LOG.debug("Neutron action security context: %s", context)
 
-        neutron_endpoint = self.get_service_endpoint()
+        neutron_endpoint = self.get_service_endpoint(context)
 
         session_and_auth = self.get_session_and_auth(context)
 
@@ -246,7 +246,7 @@ class CinderAction(base.OpenStackAction):
 
         LOG.debug("Cinder action security context: %s", context)
 
-        cinder_endpoint = self.get_service_endpoint()
+        cinder_endpoint = self.get_service_endpoint(context)
 
         session_and_auth = self.get_session_and_auth(context)
 
@@ -310,7 +310,7 @@ class TroveAction(base.OpenStackAction):
 
         LOG.debug("Trove action security context: %s", context)
 
-        trove_endpoint = self.get_service_endpoint()
+        trove_endpoint = self.get_service_endpoint(context)
 
         trove_url = keystone_utils.format_url(
             trove_endpoint.url,
@@ -347,7 +347,7 @@ class IronicAction(base.OpenStackAction):
 
         LOG.debug("Ironic action security context: %s", context)
 
-        ironic_endpoint = self.get_service_endpoint()
+        ironic_endpoint = self.get_service_endpoint(context)
 
         session_and_auth = self.get_session_and_auth(context)
 
@@ -395,7 +395,7 @@ class BaremetalIntrospectionAction(base.OpenStackAction):
             "Baremetal introspection action security context: %s", context)
 
         inspector_endpoint = keystone_utils.get_endpoint_for_project(
-            service_type='baremetal-introspection'
+            service_type='baremetal-introspection', ctx=context
         )
         auth = Token(endpoint=inspector_endpoint.url,
                      token=context.auth_token)
@@ -417,7 +417,7 @@ class SwiftAction(base.OpenStackAction):
 
         LOG.debug("Swift action security context: %s", context)
 
-        swift_endpoint = self.get_service_endpoint()
+        swift_endpoint = self.get_service_endpoint(context)
 
         swift_url = keystone_utils.format_url(
             swift_endpoint.url,
@@ -443,7 +443,7 @@ class SwiftServiceAction(base.OpenStackAction):
 
         LOG.debug("Swift action security context: %s", context)
 
-        swift_endpoint = self.get_service_endpoint()
+        swift_endpoint = self.get_service_endpoint(context)
 
         swift_opts = {
             'os_storage_url': swift_endpoint.url % {
@@ -471,7 +471,7 @@ class ZaqarAction(base.OpenStackAction):
     def _create_client(self, context):
         LOG.debug("Zaqar action security context: %s", context)
 
-        zaqar_endpoint = self.get_service_endpoint()
+        zaqar_endpoint = self.get_service_endpoint(context)
 
         session_and_auth = self.get_session_and_auth(context)
 
@@ -606,7 +606,7 @@ class BarbicanAction(base.OpenStackAction):
     def _create_client(self, context):
         LOG.debug("Barbican action security context: %s", context)
 
-        barbican_endpoint = self.get_service_endpoint()
+        barbican_endpoint = self.get_service_endpoint(context)
         session_and_auth = self.get_session_and_auth(context)
 
         return self._get_client_class()(
@@ -742,9 +742,11 @@ class MagnumAction(base.OpenStackAction):
 
         LOG.debug("Magnum action security context: %s", context)
 
-        keystone_endpoint = keystone_utils.get_keystone_endpoint()
+        keystone_endpoint = keystone_utils.get_keystone_endpoint(context)
         auth_url = keystone_endpoint.url
-        magnum_url = keystone_utils.get_endpoint_for_project('magnum').url
+        magnum_url = keystone_utils.get_endpoint_for_project(
+            'magnum', ctx=context
+        ).url
 
         return self._get_client_class()(
             magnum_url=magnum_url,
@@ -770,8 +772,8 @@ class TackerAction(base.OpenStackAction):
 
         LOG.debug("Tacker action security context: %s", context)
 
-        keystone_endpoint = keystone_utils.get_keystone_endpoint()
-        tacker_endpoint = self.get_service_endpoint()
+        keystone_endpoint = keystone_utils.get_keystone_endpoint(context)
+        tacker_endpoint = self.get_service_endpoint(context)
 
         return self._get_client_class()(
             endpoint_url=tacker_endpoint.url,
@@ -798,7 +800,7 @@ class AodhAction(base.OpenStackAction):
 
         LOG.debug("Aodh action security context: %s", context)
 
-        aodh_endpoint = self.get_service_endpoint()
+        aodh_endpoint = self.get_service_endpoint(context)
 
         endpoint_url = keystone_utils.format_url(
             aodh_endpoint.url,
@@ -829,8 +831,8 @@ class GnocchiAction(base.OpenStackAction):
         LOG.debug("Gnocchi action security context: %s", context)
 
         gnocchi_endpoint = keystone_utils.get_endpoint_for_project(
-            service_type="metric")
-        keystone_endpoint = keystone_utils.get_keystone_endpoint()
+            service_type="metric", ctx=context)
+        keystone_endpoint = keystone_utils.get_keystone_endpoint(context)
 
         auth = ks_identity_v3.Token(
             auth_url=keystone_endpoint.url,
@@ -893,8 +895,8 @@ class ZunAction(base.OpenStackAction):
 
         LOG.debug("Zun action security context: %s", context)
 
-        keystone_endpoint = keystone_utils.get_keystone_endpoint()
-        zun_endpoint = self.get_service_endpoint()
+        keystone_endpoint = keystone_utils.get_keystone_endpoint(context)
+        zun_endpoint = self.get_service_endpoint(context)
         session_and_auth = self.get_session_and_auth(context)
 
         temp_client = self._get_client_class()(
@@ -935,7 +937,7 @@ class ManilaAction(base.OpenStackAction):
 
         LOG.debug("Manila action security context: %s", context)
 
-        manila_endpoint = self.get_service_endpoint()
+        manila_endpoint = self.get_service_endpoint(context)
 
         session_and_auth = self.get_session_and_auth(context)
 
