@@ -14,8 +14,13 @@
 
 from unittest import mock
 
+from keystoneauth1 import session as ks_session
 from mistral_extra.actions.openstack import actions
+from mistral_extra.actions.openstack import base as actions_base
+from mistral_extra.actions.openstack.utils import keystone as keystone_utils
+from mistral_lib.actions import context as lib_ctx
 from oslo_config import cfg
+from oslo_config import fixture as config_fixture
 from oslo_utils import importutils
 from oslotest import base
 
@@ -309,6 +314,53 @@ class OpenStackActionTest(base.BaseTestCase):
 
         self.assertTrue(mocked().shares.get.called)
         mocked().shares.get.assert_called_once_with(share="1234-abcd")
+
+
+class ActionContextTest(base.BaseTestCase):
+    def setUp(self):
+        super(ActionContextTest, self).setUp()
+        self.useFixture(config_fixture.Config(CONF)).config(
+            auth_enable=True, group='pecan'
+        )
+
+    @mock.patch.object(ks_session.Session, 'request',
+                       side_effect=RuntimeError)
+    @mock.patch.object(keystone_utils, 'obtain_service_catalog')
+    @mock.patch.object(keystone_utils.context, 'ctx')
+    def test_create_client_uses_given_context(self, thread_ctx, catalog, _):
+        catalog.return_value.get_endpoints.return_value = {
+            'service': [{
+                'interface': 'public',
+                'region': 'RegionOne',
+                'url': 'http://service.test/',
+            }]
+        }
+        context = lib_ctx.SecurityContext(
+            auth_uri='http://keystone.test/v3',
+            auth_token='token',
+            project_id='project',
+            region_name='RegionOne',
+        )
+        classes = [
+            cls for cls in vars(actions).values()
+            if isinstance(cls, type) and
+            issubclass(cls, actions_base.OpenStackAction) and
+            '_create_client' in vars(cls)
+        ]
+
+        for cls in classes:
+            catalog.reset_mock()
+
+            try:
+                cls()._create_client(context)
+            except Exception:
+                pass
+
+            self.assertTrue(catalog.called, cls.__name__)
+            for call in catalog.call_args_list:
+                self.assertEqual(mock.call(context), call, cls.__name__)
+
+        thread_ctx.assert_not_called()
 
 
 class TestImport(base.BaseTestCase):

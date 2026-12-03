@@ -78,3 +78,17 @@ class KeystoneUtilsTest(base.BaseTestCase):
             'target-token', include_catalog=True
         )
         thread_ctx.assert_not_called()
+
+    @mock.patch.object(keystone_utils, 'is_token_trust_scoped')
+    @mock.patch.object(keystone_utils.ks_client, 'Client')
+    def test_target_skips_local_trust(self, ks_client, trust_scoped):
+        tokens = ks_client.return_value.tokens
+        tokens.get_token_data.return_value = {'token': CATALOG}
+        ctx = self._security_ctx(is_trust_scoped=True, trust_id='local-trust')
+
+        endpoint = keystone_utils.get_endpoint_for_project(
+            service_type='compute', ctx=ctx
+        )
+
+        self.assertEqual('http://nova.target/v2.1', endpoint.url)
+        trust_scoped.assert_not_called()

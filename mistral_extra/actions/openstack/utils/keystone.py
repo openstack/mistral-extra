@@ -217,7 +217,9 @@ def get_endpoint_for_project(service_name=None, service_type=None,
 def obtain_service_catalog(ctx):
     token = ctx.auth_token
 
-    if ctx.is_trust_scoped and is_token_trust_scoped(token):
+    # A trust is local: a target token cannot be validated against it.
+    if (ctx.is_trust_scoped and not ctx.is_target and
+            is_token_trust_scoped(token)):
         if ctx.trust_id is None:
             raise Exception(
                 "'trust_id' must be provided in the admin context."
