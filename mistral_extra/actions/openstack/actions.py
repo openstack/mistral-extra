@@ -865,7 +865,7 @@ class VitrageAction(base.OpenStackAction):
 
         LOG.debug("Vitrage action security context: %s", context)
 
-        vitrage_endpoint = self.get_service_endpoint()
+        vitrage_endpoint = self.get_service_endpoint(context)
 
         endpoint_url = keystone_utils.format_url(
             vitrage_endpoint.url,
