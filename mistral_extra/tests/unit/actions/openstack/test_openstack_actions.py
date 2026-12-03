@@ -131,6 +131,30 @@ class EndpointOverrideTest(base.BaseTestCase):
             )
 
 
+class ActionContextTest(base.BaseTestCase):
+    def test_create_client_resolves_endpoint_with_given_context(self):
+        classes = [
+            cls for cls in vars(actions).values()
+            if isinstance(cls, type) and
+            issubclass(cls, actions_base.OpenStackAction) and
+            '_create_client' in vars(cls)
+        ]
+        context = mock.Mock()
+
+        for cls in classes:
+            with mock.patch.object(cls, 'get_service_endpoint',
+                                   side_effect=RuntimeError) as endpoint, \
+                    mock.patch.object(cls, 'get_session_and_auth',
+                                      side_effect=RuntimeError):
+                try:
+                    cls()._create_client(context)
+                except Exception:
+                    pass
+
+            for call in endpoint.call_args_list:
+                self.assertEqual(mock.call(context), call, cls.__name__)
+
+
 class TestImport(base.BaseTestCase):
     @mock.patch.object(importutils, 'try_import')
     def test_try_import_fails(self, mocked):

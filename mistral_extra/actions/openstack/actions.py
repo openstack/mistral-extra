@@ -723,7 +723,7 @@ class DesignateAction(base.OpenStackAction):
     def _create_client(self, context):
         LOG.debug("Designate action security context: %s", context)
 
-        designate_endpoint = self.get_service_endpoint()
+        designate_endpoint = self.get_service_endpoint(context)
 
         session_and_auth = self.get_session_and_auth(context)
 
